@@ -1,5 +1,7 @@
 package com.example.frontend.view
 
+import com.example.frontend.viewmodel.InicioViewModel
+import com.example.frontend.view.components.EfectosInicio
 import com.example.frontend.view.components.tipoRecintoTexto
 import com.example.frontend.R
 import androidx.compose.ui.res.stringResource
@@ -38,35 +40,23 @@ import com.example.frontend.view.components.textoDiaEspecial
 import com.example.frontend.view.components.PatScaffold
 import com.example.frontend.view.components.PatUiContent
 import com.example.frontend.viewmodel.MiRecintoViewModel
-import com.example.frontend.repository.ResultadoSync
-import com.example.frontend.repository.Sincronizador
-import com.example.frontend.session.Sesion
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.platform.LocalContext
 
 @Composable
-fun MiRecintoScreen(navController: NavController, vm: MiRecintoViewModel = viewModel()) {
+fun MiRecintoScreen(
+    navController: NavController,
+    vm: MiRecintoViewModel = viewModel(),
+    inicioVm: InicioViewModel = viewModel()      // sincroniza con el backend al abrir
+) {
     val state by vm.uiState.collectAsState()
     val snack = remember { SnackbarHostState() }
-    val context = LocalContext.current
-
-    // Al abrir, actualiza la copia local con los datos del backend
-    LaunchedEffect(Unit) {
-        if (Sincronizador(context).todo() == ResultadoSync.SESION_VENCIDA) {
-            Sesion.cerrar(context)
-            navController.navigate(Rutas.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } }
-        }
-    }
+    EfectosInicio(inicioVm, navController)
 
     // Es la pantalla de inicio del encargado: sin flecha atrás, con acceso a su perfil (y cerrar sesión)
     PatScaffold(
         titulo = stringResource(R.string.mi_recinto),
         snackbarHostState = snack,
         acciones = {
-            BotonActualizar(onSesionVencida = {
-                Sesion.cerrar(context)
-                navController.navigate(Rutas.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } }
-            })
+            BotonActualizar(actualizando = inicioVm.actualizando, onClick = { inicioVm.sincronizar() })
             IconButton(onClick = { navController.navigate(Rutas.PERFIL) }) {
                 Icon(Icons.Filled.Person, contentDescription = stringResource(R.string.mi_perfil))
             }

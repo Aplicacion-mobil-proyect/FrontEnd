@@ -46,7 +46,6 @@ import com.example.frontend.view.components.BotonIdioma
 import androidx.compose.foundation.layout.Box
 import com.example.frontend.model.Roles
 import com.example.frontend.navigation.Rutas
-import com.example.frontend.session.Sesion
 import com.example.frontend.viewmodel.LoginViewModel
 
 @Composable
@@ -56,13 +55,12 @@ fun LoginScreen(
 ) {
     var verPassword by remember { mutableStateOf(false) }
 
-    val context = LocalContext.current
 
     // Cuando el login es exitoso: el encargado va a "Mi recinto" y los demás a Home.
     // popUpTo borra el login del historial para que "atrás" no vuelva a él.
     LaunchedEffect(loginViewModel.loginExitoso) {
         if (loginViewModel.loginExitoso) {
-            val destino = if (Sesion.obtener(context)?.rol == Roles.ENCARGADO) Rutas.ENC_MI_RECINTO else Rutas.HOME
+            val destino = if (loginViewModel.esEncargado) Rutas.ENC_MI_RECINTO else Rutas.HOME
             navController.navigate(destino) {
                 popUpTo(Rutas.LOGIN) { inclusive = true }
             }

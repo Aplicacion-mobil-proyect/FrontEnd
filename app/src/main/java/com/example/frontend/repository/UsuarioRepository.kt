@@ -11,6 +11,7 @@ import com.example.frontend.network.RegistroRequest
 import com.example.frontend.network.RetrofitClient
 import com.example.frontend.network.llamarApi
 import com.example.frontend.session.Sesion
+import kotlinx.coroutines.flow.Flow
 
 /*
  * Cuentas de usuario. El login, el registro y la edición del perfil se hacen contra el backend
@@ -48,4 +49,10 @@ class UsuarioRepository(
     }
 
     suspend fun buscarPorId(id: Int): Usuario? = usuarioDao.buscarPorId(id)
+
+    // ---------- Lecturas para el Perfil (Flow: la pantalla se actualiza sola) ----------
+    fun observarUsuario(id: Int): Flow<Usuario?> = usuarioDao.observarPorId(id)
+    fun contarFavoritos(usuarioId: Int): Flow<Int> = usuarioDao.contarFavoritos(usuarioId)
+    fun contarVisitas(usuarioId: Int): Flow<Int> = usuarioDao.contarVisitas(usuarioId)
+    fun contarRutas(usuarioId: Int): Flow<Int> = usuarioDao.contarRutas(usuarioId)
 }

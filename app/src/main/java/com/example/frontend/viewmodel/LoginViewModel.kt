@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.frontend.R
+import com.example.frontend.model.Roles
 import com.example.frontend.database.AppDatabase
 import com.example.frontend.network.ApiException
 import com.example.frontend.repository.Sincronizador
@@ -26,6 +27,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     var errorServidor by mutableStateOf<String?>(null)   // mensaje de conexión o del backend
     var cargando by mutableStateOf(false)
     var loginExitoso by mutableStateOf(false)
+    var esEncargado by mutableStateOf(false)    // decide si después del login va a "Mi recinto" o a Home
 
     fun cambiarEmail(valor: String) {
         email = valor
@@ -57,7 +59,8 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try {
                 // POST /api/auth/login: si las credenciales son correctas devuelve el token y el usuario
-                repository.login(getApplication(), email, password)
+                val usuario = repository.login(getApplication(), email, password)
+                esEncargado = usuario.rol == Roles.ENCARGADO
                 // Baja recintos, eventos, favoritos, visitas y rutas a la base local
                 Sincronizador(getApplication()).todo()
                 loginExitoso = true

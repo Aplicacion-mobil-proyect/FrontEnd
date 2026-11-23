@@ -1,5 +1,8 @@
 package com.example.frontend.view
 
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.frontend.viewmodel.InicioViewModel
+import com.example.frontend.view.components.EfectosInicio
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,7 +44,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.example.frontend.R
 import com.example.frontend.view.components.AvatarUsuario
@@ -52,9 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.frontend.model.Roles
 import com.example.frontend.navigation.Rutas
-import com.example.frontend.session.Sesion
-import com.example.frontend.repository.ResultadoSync
-import com.example.frontend.repository.Sincronizador
 import androidx.compose.runtime.LaunchedEffect
 import com.example.frontend.util.TemaManager
 
@@ -66,19 +65,11 @@ import com.example.frontend.util.TemaManager
  * Cada tarjeta navega a una pantalla distinta con navController.navigate(...).
  */
 @Composable
-fun HomeScreen(navController: NavController) {
-    val context = LocalContext.current
-    val usuario = Sesion.obtener(context)
+fun HomeScreen(navController: NavController, vm: InicioViewModel = viewModel()) {
+    // El ViewModel sincroniza con el backend al abrir la pantalla; aquí solo se observa su estado
+    val usuario = vm.usuario
     val esEncargado = usuario?.rol == Roles.ENCARGADO
-
-    // Cada vez que se abre la Home se actualiza la copia local con los datos del backend
-    // (por ejemplo, si un encargado cambió el estado de su recinto).
-    LaunchedEffect(Unit) {
-        if (Sincronizador(context).todo() == ResultadoSync.SESION_VENCIDA) {
-            Sesion.cerrar(context)
-            navController.navigate(Rutas.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } }
-        }
-    }
+    EfectosInicio(vm, navController)      // mensaje de "Actualizar" y vuelta al Login si venció la sesión
 
     // Colores de la Home según la paleta elegida en el Perfil
     val paleta = TemaManager.paletaActual
@@ -123,10 +114,7 @@ fun HomeScreen(navController: NavController) {
                 )
             }
             // Vuelve a bajar los datos del backend
-            BotonActualizar(onSesionVencida = {
-                Sesion.cerrar(context)
-                navController.navigate(Rutas.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } }
-            })
+            BotonActualizar(actualizando = vm.actualizando, onClick = { vm.sincronizar() })
             IconButton(onClick = { navController.navigate(Rutas.BUSCAR) }) {
                 Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.buscar_recintos))
             }
