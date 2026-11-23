@@ -1,9 +1,10 @@
 package com.example.frontend.view.components
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import com.example.frontend.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -18,7 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,22 +43,22 @@ fun PatCampoFecha(
     maxDiasAnticipacion: Int,
     onFechaElegida: (String) -> Unit,
     modifier: Modifier = Modifier,
-    etiqueta: String = "Fecha"
+    etiqueta: String = stringResource(R.string.fecha)
 ) {
     var mostrar by remember { mutableStateOf(false) }
 
-
     // La capa transparente de encima recibe el toque: así abre aunque el campo sea de solo lectura
+    // (arreglo de Estefano: con interactionSource el toque a veces no llegaba)
     Box(modifier.fillMaxWidth()) {
         OutlinedTextField(
             value = valor,
             onValueChange = {},               // no se escribe a mano: se elige en el calendario
             readOnly = true,
             label = { Text(etiqueta) },
-            placeholder = { Text("Toca para elegir") },
+            placeholder = { Text(stringResource(R.string.toca_para_elegir)) },
             trailingIcon = {
                 IconButton(onClick = { mostrar = true }) {
-                    Icon(Icons.Filled.DateRange, contentDescription = "Elegir fecha")
+                    Icon(Icons.Filled.DateRange, contentDescription = stringResource(R.string.elegir_fecha))
                 }
             },
             isError = error != null,
@@ -99,9 +99,9 @@ fun PatCampoFecha(
                         mostrar = false
                     },
                     enabled = estado.selectedDateMillis != null
-                ) { Text("Aceptar") }
+                ) { Text(stringResource(R.string.aceptar)) }
             },
-            dismissButton = { TextButton(onClick = { mostrar = false }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { mostrar = false }) { Text(stringResource(R.string.cancelar)) } }
         ) {
             DatePicker(state = estado)
         }

@@ -1,5 +1,6 @@
 package com.example.frontend.viewmodel
 
+import com.example.frontend.network.ApiException
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,18 +31,21 @@ class HorariosEspecialesViewModel(application: Application) : AndroidViewModel(a
 
     // Solo los horarios especiales del recinto (se actualizan solos)
     val especiales: Flow<List<Horario>> =
-        if (recintoId != null) repository.horarios(recintoId).map { lista -> lista.filter { it.especial } }
+        if (recintoId != null) repository.horarios(recintoId).map { lista ->
+            // Los que tienen fecha se ordenan por fecha; los antiguos (sin fecha) quedan al final
+            lista.filter { it.especial }.sortedBy { it.fecha ?: "9999" }
+        }
         else emptyFlow()
 
     // Formulario
-    var dia by mutableStateOf(1)
+    var fecha by mutableStateOf("")       // dd/MM/aaaa, se elige en el calendario
     var apertura by mutableStateOf("")
     var cierre by mutableStateOf("")
     var descripcion by mutableStateOf("")
     var error by mutableStateOf<String?>(null)
     var mensaje by mutableStateOf<String?>(null)
 
-    fun cambiarDia(valor: Int) { dia = valor; error = null }
+    fun cambiarFecha(valor: String) { fecha = valor; error = null }
     fun cambiarApertura(valor: String) { apertura = valor; error = null }
     fun cambiarCierre(valor: String) { cierre = valor; error = null }
     fun cambiarDescripcion(valor: String) { descripcion = valor.take(60); error = null }
@@ -50,7 +54,10 @@ class HorariosEspecialesViewModel(application: Application) : AndroidViewModel(a
         val recinto = recintoId ?: run { error = MSG_SIN_RECINTO; return }
 
         // Validaciones
+        // "25/03/2027" -> "2027-03-25" (null si todavía no se eligió una fecha)
+        val fechaIso = FechasUtil.ddMmYyyyAIso(fecha) ?: run { error = "Elige la fecha del horario especial"; return }
         when {
+            fechaIso < FechasUtil.hoyIso() -> { error = "La fecha no puede ser anterior a hoy"; return }
             descripcion.isBlank() -> { error = "Escribe el motivo (ej. Vigilia de Semana Santa)"; return }
             !FechasUtil.horaValida(apertura) || !FechasUtil.horaValida(cierre) -> {
                 error = "Las horas deben tener el formato HH:mm"; return
@@ -59,27 +66,37 @@ class HorariosEspecialesViewModel(application: Application) : AndroidViewModel(a
         }
 
         viewModelScope.launch {
-            repository.agregarHorario(
-                Horario(
-                    recintoId = recinto,
-                    dia = dia,
-                    apertura = apertura,
-                    cierre = cierre,
-                    especial = true,
-                    descripcion = descripcion.trim()
+            try {
+                repository.agregarHorario(
+                    Horario(
+                        recintoId = recinto,
+                        dia = FechasUtil.diaSemanaIso(fechaIso),   // día de la semana de esa fecha
+                        apertura = apertura,
+                        cierre = cierre,
+                        especial = true,
+                        descripcion = descripcion.trim(),
+                        fecha = fechaIso
+                    )
                 )
-            )
-            apertura = ""
-            cierre = ""
-            descripcion = ""
-            mensaje = "Horario especial publicado"
+                fecha = ""
+                apertura = ""
+                cierre = ""
+                descripcion = ""
+                mensaje = "Horario especial publicado"
+            } catch (e: ApiException) {
+                error = e.message          // el backend lo rechazó o no hay conexión
+            }
         }
     }
 
     fun eliminar(horario: Horario) {
         viewModelScope.launch {
-            repository.eliminarHorario(horario)
-            mensaje = "Horario especial eliminado"
+            mensaje = try {
+                repository.eliminarHorario(horario)
+                "Horario especial eliminado"
+            } catch (e: ApiException) {
+                e.message
+            }
         }
     }
 

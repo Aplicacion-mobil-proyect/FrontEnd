@@ -25,8 +25,9 @@ import androidx.navigation.NavController
 import com.example.frontend.model.Roles
 import com.example.frontend.navigation.Rutas
 import com.example.frontend.session.Sesion
-import com.example.frontend.database.AppDatabase
-import com.example.frontend.database.SeedData
+import com.example.frontend.repository.ResultadoSync
+import com.example.frontend.repository.Sincronizador
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.delay
 
 @Composable
@@ -34,25 +35,20 @@ fun SplashScreen(navController: NavController) {
     val context = LocalContext.current
 
     LaunchedEffect(Unit) {
-        delay(1500)
-        // Sin sesión -> Login. Con sesión -> pantalla de inicio según el rol.
-        var usuario = Sesion.obtener(context)
-        if (usuario != null) {
-            // La sesión está en SharedPreferences y los usuarios en Room: si la base se volvió a crear
-            // (por ejemplo al subir su versión), el usuario guardado puede ya no existir.
-            val db = AppDatabase.getDatabase(context)
-            val enBase = try {
-                SeedData.cargarSiEstaVacia(db)
-                db.usuarioDao().buscarPorId(usuario.id)
-            } catch (e: Exception) { null }
-            if (enBase == null || enBase.email != usuario.email) {
-                Sesion.cerrar(context)          // sesión vieja: se pide iniciar sesión de nuevo
-                usuario = null
-            } else {
-                Sesion.guardar(context, enBase.copy(password = ""))   // refresca nombre, apodo y avatar
-                usuario = enBase
-            }
+        val inicio = System.currentTimeMillis()
+
+        // Mientras se ve el logo, baja los datos del backend a la base local (máximo 5 segundos).
+        // Si no hay conexión, la app sigue con lo que ya tenía guardado en Room.
+        val resultado = withTimeoutOrNull(5_000) { Sincronizador(context).todo() }
+        if (resultado == ResultadoSync.SESION_VENCIDA) {
+            Sesion.cerrar(context)              // el token venció: hay que iniciar sesión de nuevo
         }
+
+        // El logo se muestra al menos 1,2 segundos aunque el servidor responda al instante
+        delay((1_200 - (System.currentTimeMillis() - inicio)).coerceAtLeast(0))
+
+        // Sin sesión -> Login. Con sesión -> pantalla de inicio según el rol.
+        val usuario = Sesion.obtener(context)
         val destino = when {
             usuario == null -> Rutas.LOGIN
             usuario.rol == Roles.ENCARGADO -> Rutas.ENC_MI_RECINTO

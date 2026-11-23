@@ -1,5 +1,6 @@
 package com.example.frontend.view
 
+import com.example.frontend.view.components.PatCampoReloj
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -94,10 +95,8 @@ fun GuiasScreen(navController: NavController, vm: GuiasViewModel = viewModel()) 
                         }
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            PatCampo(vm.inicio, { vm.cambiarInicio(it) }, "Desde", null,
-                                modifier = Modifier.weight(1f), placeholder = "10:00")
-                            PatCampo(vm.fin, { vm.cambiarFin(it) }, "Hasta", null,
-                                modifier = Modifier.weight(1f), placeholder = "14:00")
+                            PatCampoReloj(vm.inicio, { vm.cambiarInicio(it) }, "Desde", null, Modifier.weight(1f))
+                            PatCampoReloj(vm.fin, { vm.cambiarFin(it) }, "Hasta", null, Modifier.weight(1f))
                         }
 
                         if (vm.error != null) {

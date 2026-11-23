@@ -1,5 +1,6 @@
 package com.example.frontend.view
 
+import com.example.frontend.view.components.PatCampoReloj
 import com.example.frontend.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
@@ -58,8 +59,8 @@ fun EditarHorariosScreen(navController: NavController, vm: EditarHorariosViewMod
                             }
                             if (f.abierto) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    PatCampo(f.apertura, { vm.onApertura(i, it) }, stringResource(R.string.apertura), null, Modifier.weight(1f), placeholder = "09:00")
-                                    PatCampo(f.cierre, { vm.onCierre(i, it) }, stringResource(R.string.cierre), null, Modifier.weight(1f), placeholder = "18:00")
+                                    PatCampoReloj(f.apertura, { vm.onApertura(i, it) }, stringResource(R.string.apertura), null, Modifier.weight(1f))
+                                    PatCampoReloj(f.cierre, { vm.onCierre(i, it) }, stringResource(R.string.cierre), null, Modifier.weight(1f))
                                 }
                                 f.error?.let {
                                     Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)

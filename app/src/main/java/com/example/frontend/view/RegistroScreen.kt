@@ -1,5 +1,6 @@
 package com.example.frontend.view
 
+import com.example.frontend.view.components.PedirPermisoNotificaciones
 import com.example.frontend.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +52,9 @@ fun RegistroScreen(
     vm: RegistroViewModel = viewModel()
 ) {
     var verPassword by remember { mutableStateOf(false) }
+
+    // Permiso para la notificación "Cuenta creada" (Android 13+)
+    PedirPermisoNotificaciones()
 
     // Registro exitoso: la sesión ya quedó iniciada, vamos al Home y quitamos login/registro del historial
     LaunchedEffect(vm.registroExitoso) {

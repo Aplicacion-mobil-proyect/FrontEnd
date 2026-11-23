@@ -29,7 +29,7 @@ import com.example.frontend.model.Visita
         Usuario::class, Recinto::class, Horario::class, Evento::class, Favorito::class,
         Guia::class, DisponibilidadGuia::class, Visita::class, Ruta::class, RutaParada::class
     ],
-    version = 3,      // v3: apodo y avatar en usuario. Subir este número cuando cambien las entidades o los datos de SeedData
+    version = 5,      // v5: fecha en horarios especiales. Subir este número cuando cambien las entidades
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

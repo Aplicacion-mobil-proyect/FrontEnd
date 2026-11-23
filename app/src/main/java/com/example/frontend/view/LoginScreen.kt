@@ -114,9 +114,10 @@ fun LoginScreen(
                 onValueChange = { loginViewModel.cambiarPassword(it) },
                 label = { Text(stringResource(R.string.contrasena)) },
                 singleLine = true,
-                isError = loginViewModel.error != null,
+                isError = loginViewModel.error != null || loginViewModel.errorServidor != null,
                 supportingText = {
                     loginViewModel.error?.let { Text(stringResource(it)) }
+                    loginViewModel.errorServidor?.let { Text(it) }     // sin conexión o error del backend
                 },
                 visualTransformation = if (verPassword) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),

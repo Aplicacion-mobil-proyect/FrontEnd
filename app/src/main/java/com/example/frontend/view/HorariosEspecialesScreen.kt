@@ -1,5 +1,6 @@
 package com.example.frontend.view
 
+import com.example.frontend.view.components.PatCampoReloj
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.frontend.util.FechasUtil
+import com.example.frontend.view.components.PatCampoFecha
+import com.example.frontend.view.components.textoDiaEspecial
 import com.example.frontend.view.components.PatCampo
 import com.example.frontend.view.components.PatMensajeCentral
 import com.example.frontend.view.components.PatMensajes
@@ -72,25 +75,18 @@ fun HorariosEspecialesScreen(navController: NavController, vm: HorariosEspeciale
                         PatCampo(vm.descripcion, { vm.cambiarDescripcion(it) }, "Motivo", null,
                             placeholder = "Ej. Vigilia de Semana Santa")
 
-                        Text("Día", style = MaterialTheme.typography.labelLarge)
-                        Row(
-                            Modifier.horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            (1..7).forEach { d ->
-                                FilterChip(
-                                    selected = vm.dia == d,
-                                    onClick = { vm.cambiarDia(d) },
-                                    label = { Text(FechasUtil.nombreDia(d).take(3)) }
-                                )
-                            }
-                        }
+                        // Fecha exacta del horario especial (calendario: desde hoy hasta un año más)
+                        PatCampoFecha(
+                            valor = vm.fecha,
+                            error = null,
+                            diasAtencion = (1..7).toSet(),      // se puede elegir cualquier día de la semana
+                            maxDiasAnticipacion = 365,
+                            onFechaElegida = { vm.cambiarFecha(it) }
+                        )
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            PatCampo(vm.apertura, { vm.cambiarApertura(it) }, "Apertura", null,
-                                modifier = Modifier.weight(1f), placeholder = "20:00")
-                            PatCampo(vm.cierre, { vm.cambiarCierre(it) }, "Cierre", null,
-                                modifier = Modifier.weight(1f), placeholder = "23:00")
+                            PatCampoReloj(vm.apertura, { vm.cambiarApertura(it) }, "Apertura", null, Modifier.weight(1f))
+                            PatCampoReloj(vm.cierre, { vm.cambiarCierre(it) }, "Cierre", null, Modifier.weight(1f))
                         }
 
                         if (vm.error != null) {
@@ -117,7 +113,7 @@ fun HorariosEspecialesScreen(navController: NavController, vm: HorariosEspeciale
                 Card(Modifier.fillMaxWidth()) {
                     ListItem(
                         headlineContent = { Text(h.descripcion.ifBlank { "Horario especial" }) },
-                        supportingContent = { Text("${FechasUtil.nombreDia(h.dia)} · ${h.apertura} – ${h.cierre}") },
+                        supportingContent = { Text("${textoDiaEspecial(h)} · ${h.apertura} – ${h.cierre}") },
                         trailingContent = {
                             IconButton(onClick = { vm.eliminar(h) }) {
                                 Icon(Icons.Filled.Delete, contentDescription = "Eliminar horario especial")

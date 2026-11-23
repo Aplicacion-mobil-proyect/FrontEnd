@@ -1,7 +1,7 @@
 package com.example.frontend.viewmodel
 
+import com.example.frontend.util.Notificaciones
 import android.app.Application
-import android.database.sqlite.SQLiteConstraintException
 import android.util.Patterns
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -9,16 +9,15 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.frontend.database.AppDatabase
-import com.example.frontend.database.SeedData
+import com.example.frontend.network.ApiException
+import com.example.frontend.repository.Sincronizador
+import com.example.frontend.repository.UsuarioRepository
 import com.example.frontend.model.Roles
-import com.example.frontend.model.Usuario
-import com.example.frontend.session.Sesion
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class RegistroViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val db = AppDatabase.getDatabase(application)
+    private val repository = UsuarioRepository(AppDatabase.getDatabase(application).usuarioDao())
 
     // Campos del formulario
     var nombre by mutableStateOf("")
@@ -71,29 +70,19 @@ class RegistroViewModel(application: Application) : AndroidViewModel(application
         errorGeneral = null
         cargando = true
 
-        val correo = email.trim().lowercase()
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             try {
-                SeedData.cargarSiEstaVacia(db) // si la BD está vacía, primero crea los datos de prueba
-
-                if (db.usuarioDao().buscarPorEmail(correo) != null) {
-                    errorEmail = "Este correo ya está registrado"
-                    return@launch
-                }
-                // insertar() devuelve el id generado
-                val id = db.usuarioDao().insertar(
-                    Usuario(nombre = nombre.trim(), email = correo, password = password, rol = rol)
-                ).toInt()
-                // Queda con la sesión iniciada, igual que después de un login
-                Sesion.guardar(
-                    getApplication(),
-                    Usuario(id = id, nombre = nombre.trim(), email = correo, password = "", rol = rol)
-                )
+                // POST /api/auth/register: el backend crea la cuenta (con la contraseña encriptada)
+                // y devuelve el token, así queda con la sesión iniciada igual que después de un login
+                val usuario = repository.registrar(getApplication(), nombre, email, password, rol)
+                // Notificación "Cuenta creada": el backend confirmó que guardó al usuario
+                Notificaciones.usuarioGuardado(getApplication(), usuario.nombre, esNuevo = true)
+                Sincronizador(getApplication()).todo()     // baja los recintos y eventos a la base local
                 registroExitoso = true
-            } catch (e: SQLiteConstraintException) {
-                errorEmail = "Este correo ya está registrado"   // otro registro con el mismo correo justo antes
-            } catch (e: Exception) {
-                errorGeneral = "Ocurrió un error al crear la cuenta. Intenta nuevamente."
+            } catch (e: ApiException) {
+                // El backend responde "Ya existe una cuenta con ese correo" cuando el correo está usado
+                if (e.message.orEmpty().contains("correo", ignoreCase = true)) errorEmail = e.message
+                else errorGeneral = e.message
             } finally {
                 cargando = false
             }

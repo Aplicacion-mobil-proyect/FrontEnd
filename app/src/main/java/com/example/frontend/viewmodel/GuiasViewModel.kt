@@ -1,5 +1,6 @@
 package com.example.frontend.viewmodel
 
+import com.example.frontend.network.ApiException
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,19 +66,27 @@ class GuiasViewModel(application: Application) : AndroidViewModel(application) {
         if (seCruza) { error = "Ese guía ya tiene un bloque que se cruza en ese horario"; return }
 
         viewModelScope.launch {
-            repository.agregarDisponibilidad(
-                DisponibilidadGuia(guiaId = guia!!, recintoId = recinto, dia = diaSeleccionado, inicio = inicio, fin = fin)
-            )
-            inicio = ""
-            fin = ""
-            mensaje = "Bloque agregado"
+            try {
+                repository.agregarDisponibilidad(
+                    DisponibilidadGuia(guiaId = guia!!, recintoId = recinto, dia = diaSeleccionado, inicio = inicio, fin = fin)
+                )
+                inicio = ""
+                fin = ""
+                mensaje = "Bloque agregado"
+            } catch (e: ApiException) {
+                error = e.message          // el backend lo rechazó o no hay conexión
+            }
         }
     }
 
     fun eliminar(bloque: DisponibilidadGuia) {
         viewModelScope.launch {
-            repository.eliminarDisponibilidad(bloque)
-            mensaje = "Bloque eliminado"
+            mensaje = try {
+                repository.eliminarDisponibilidad(bloque)
+                "Bloque eliminado"
+            } catch (e: ApiException) {
+                e.message
+            }
         }
     }
 

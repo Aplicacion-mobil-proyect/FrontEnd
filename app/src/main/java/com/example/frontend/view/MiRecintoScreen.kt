@@ -32,21 +32,41 @@ import androidx.navigation.NavController
 import com.example.frontend.model.Horario
 import com.example.frontend.navigation.Rutas
 import com.example.frontend.util.FechasUtil
+import com.example.frontend.view.components.BotonActualizar
 import com.example.frontend.view.components.PatEstadoChip
+import com.example.frontend.view.components.textoDiaEspecial
 import com.example.frontend.view.components.PatScaffold
 import com.example.frontend.view.components.PatUiContent
 import com.example.frontend.viewmodel.MiRecintoViewModel
+import com.example.frontend.repository.ResultadoSync
+import com.example.frontend.repository.Sincronizador
+import com.example.frontend.session.Sesion
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun MiRecintoScreen(navController: NavController, vm: MiRecintoViewModel = viewModel()) {
     val state by vm.uiState.collectAsState()
     val snack = remember { SnackbarHostState() }
+    val context = LocalContext.current
+
+    // Al abrir, actualiza la copia local con los datos del backend
+    LaunchedEffect(Unit) {
+        if (Sincronizador(context).todo() == ResultadoSync.SESION_VENCIDA) {
+            Sesion.cerrar(context)
+            navController.navigate(Rutas.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } }
+        }
+    }
 
     // Es la pantalla de inicio del encargado: sin flecha atrás, con acceso a su perfil (y cerrar sesión)
     PatScaffold(
         titulo = stringResource(R.string.mi_recinto),
         snackbarHostState = snack,
         acciones = {
+            BotonActualizar(onSesionVencida = {
+                Sesion.cerrar(context)
+                navController.navigate(Rutas.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } }
+            })
             IconButton(onClick = { navController.navigate(Rutas.PERFIL) }) {
                 Icon(Icons.Filled.Person, contentDescription = stringResource(R.string.mi_perfil))
             }
@@ -99,9 +119,10 @@ private fun BloqueHorarios(horarios: List<Horario>) {
             style = MaterialTheme.typography.bodyMedium
         )
     }
-    horarios.filter { it.especial }.forEach {
+    val hoy = FechasUtil.hoyIso()
+    horarios.filter { it.especial && (it.fecha == null || it.fecha >= hoy) }.sortedBy { it.fecha ?: "9999" }.forEach {
         Text(
-            "${FechasUtil.nombreDia(it.dia)} · ${it.descripcion.ifBlank { stringResource(R.string.horario_especial) }}: ${it.apertura} – ${it.cierre}",
+            "${textoDiaEspecial(it)} · ${it.descripcion.ifBlank { stringResource(R.string.horario_especial) }}: ${it.apertura} – ${it.cierre}",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary
         )

@@ -19,11 +19,17 @@ fun PatHorarios(horarios: List<Horario>) {
             style = MaterialTheme.typography.bodyMedium
         )
     }
-    horarios.filter { it.especial }.forEach {
+    // Horarios especiales: solo los que aún no pasan (los antiguos sin fecha se muestran siempre)
+    val hoy = FechasUtil.hoyIso()
+    horarios.filter { it.especial && (it.fecha == null || it.fecha >= hoy) }.sortedBy { it.fecha ?: "9999" }.forEach {
         Text(
-            "${FechasUtil.nombreDia(it.dia)} · ${it.descripcion.ifBlank { stringResource(R.string.horario_especial) }}: ${it.apertura} – ${it.cierre}",
+            "${textoDiaEspecial(it)} · ${it.descripcion.ifBlank { stringResource(R.string.horario_especial) }}: ${it.apertura} – ${it.cierre}",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary
         )
     }
 }
+
+/** Día de un horario especial: su fecha ("Jueves 25 de marzo de 2027") o, si es antiguo y no tiene, el día de la semana. */
+fun textoDiaEspecial(h: Horario): String =
+    h.fecha?.let { FechasUtil.isoALegible(it) } ?: FechasUtil.nombreDia(h.dia)

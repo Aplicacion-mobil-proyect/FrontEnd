@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import com.example.frontend.model.DisponibilidadGuia
 import com.example.frontend.model.Evento
 import com.example.frontend.model.EventoConRecinto
 import com.example.frontend.model.Favorito
@@ -222,5 +223,77 @@ abstract class PatrimonioDao {
             }
         }
         return insertarVisita(visita)
+    }
+
+    // ---------------- Sincronización con el backend ----------------
+    // La app guarda en Room una copia de lo que entrega la API. Estas funciones reemplazan esa copia.
+
+    @Query("DELETE FROM recinto") abstract suspend fun borrarRecintos()
+    @Query("DELETE FROM horario") abstract suspend fun borrarHorarios()
+    @Query("DELETE FROM evento") abstract suspend fun borrarEventos()
+    @Query("DELETE FROM guia") abstract suspend fun borrarGuias()
+    @Query("DELETE FROM disponibilidad_guia") abstract suspend fun borrarDisponibilidades()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun insertarRecintos(recintos: List<Recinto>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun insertarEventos(eventos: List<Evento>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun insertarGuias(guias: List<Guia>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun insertarDisponibilidades(bloques: List<DisponibilidadGuia>)
+
+    /** Reemplaza todos los datos públicos en una sola transacción (las pantallas se actualizan una sola vez). */
+    @Transaction
+    open suspend fun reemplazarCatalogo(
+        recintos: List<Recinto>, horarios: List<Horario>, eventos: List<Evento>,
+        guias: List<Guia>, disponibilidad: List<DisponibilidadGuia>
+    ) {
+        borrarRecintos(); borrarHorarios(); borrarEventos(); borrarGuias(); borrarDisponibilidades()
+        insertarRecintos(recintos)
+        insertarHorarios(horarios)
+        insertarEventos(eventos)
+        insertarGuias(guias)
+        insertarDisponibilidades(disponibilidad)
+    }
+
+    @Query("DELETE FROM favorito WHERE usuarioId = :usuarioId")
+    abstract suspend fun borrarFavoritos(usuarioId: Int)
+
+    @Query("DELETE FROM visita WHERE usuarioId = :usuarioId")
+    abstract suspend fun borrarVisitas(usuarioId: Int)
+
+    @Query("DELETE FROM ruta_parada WHERE rutaId IN (SELECT id FROM ruta WHERE usuarioId = :usuarioId)")
+    abstract suspend fun borrarParadasDeUsuario(usuarioId: Int)
+
+    @Query("DELETE FROM ruta WHERE usuarioId = :usuarioId")
+    abstract suspend fun borrarRutas(usuarioId: Int)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun insertarRutas(rutas: List<Ruta>)
+
+    /** Reemplaza los favoritos, visitas y rutas del usuario por los que tiene el backend. */
+    @Transaction
+    open suspend fun reemplazarDatosUsuario(
+        usuarioId: Int, favoritos: List<Favorito>, visitas: List<Visita>,
+        rutas: List<Ruta>, paradas: List<RutaParada>
+    ) {
+        borrarFavoritos(usuarioId); borrarVisitas(usuarioId)
+        borrarParadasDeUsuario(usuarioId); borrarRutas(usuarioId)
+        agregarFavoritos(favoritos)
+        insertarVisitas(visitas)
+        insertarRutas(rutas)
+        insertarParadas(paradas)
+    }
+
+    /** Guarda una ruta creada en el backend, con el id que le dio el servidor. */
+    @Transaction
+    open suspend fun guardarRuta(ruta: Ruta, recintoIds: List<Int>) {
+        insertarRutas(listOf(ruta))
+        eliminarParadas(ruta.id)
+        insertarParadas(recintoIds.mapIndexed { i, recintoId -> RutaParada(ruta.id, i + 1, recintoId) })
     }
 }

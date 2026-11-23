@@ -12,5 +12,6 @@ data class Horario(
     val apertura: String,             // "09:00"
     val cierre: String,               // "19:00"
     val especial: Boolean = false,    // horario especial (Semana Santa, fiesta, etc.)
-    val descripcion: String = ""
+    val descripcion: String = "",
+    val fecha: String? = null         // solo horarios especiales: fecha exacta "2027-03-25" (null en los semanales)
 )

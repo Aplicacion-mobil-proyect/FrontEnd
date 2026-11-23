@@ -1,5 +1,14 @@
 package com.example.frontend.view
 
+import com.example.frontend.view.components.PatCampoHora
+import com.example.frontend.util.FechasUtil
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.compose.ui.platform.LocalContext
 import com.example.frontend.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.aspectRatio
@@ -35,8 +44,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.frontend.navigation.Rutas
 import com.example.frontend.view.components.PatCampo
-import com.example.frontend.view.components.PatCampoHora
-import com.example.frontend.util.FechasUtil
 import com.example.frontend.view.components.PatCampoFecha
 import com.example.frontend.view.components.PatEstadoChip
 import com.example.frontend.view.components.PatHorarios
@@ -50,6 +57,17 @@ fun PlanificarVisitaScreen(navController: NavController, vm: PlanificarVisitaVie
     val state by vm.uiState.collectAsState()
     val snack = remember { SnackbarHostState() }
     PatMensajes(vm.mensaje, snack, vm::mensajeMostrado)
+
+    // Recordatorio: desde Android 13 hay que pedir permiso para mostrar notificaciones
+    val context = LocalContext.current
+    val pedirNotificaciones = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            pedirNotificaciones.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     // Visita agendada: va a stringResource(R.string.mis_visitas) y saca este formulario del historial
     LaunchedEffect(vm.agendada) {
@@ -84,7 +102,7 @@ fun PlanificarVisitaScreen(navController: NavController, vm: PlanificarVisitaVie
                     error = vm.errorFecha,
                     diasAtencion = data.horarios.filter { !it.especial }.map { it.dia }.toSet(),
                     maxDiasAnticipacion = PlanificarVisitaViewModel.MAX_DIAS_ANTICIPACION,
-                    onFechaElegida = { vm.cambiarFecha(it); vm.cambiarHora("") }
+                    onFechaElegida = { vm.cambiarFecha(it); vm.cambiarHora("") }   // al cambiar la fecha se borra la hora
                 )
                 // Horario del recinto para la fecha elegida (null si aún no hay fecha o ese día no atiende)
                 val fechaIso = FechasUtil.ddMmYyyyAIso(vm.fecha)
@@ -92,6 +110,7 @@ fun PlanificarVisitaScreen(navController: NavController, vm: PlanificarVisitaVie
                     val dia = FechasUtil.diaSemanaIso(iso)
                     data.horarios.firstOrNull { !it.especial && it.dia == dia }
                 }
+                // Selector de Estefano: solo ofrece horas entre la apertura y (cierre - duración de la visita)
                 PatCampoHora(
                     valor = vm.hora,
                     error = vm.errorHora,
@@ -140,6 +159,11 @@ fun PlanificarVisitaScreen(navController: NavController, vm: PlanificarVisitaVie
                     vm.errorGuia?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 }
 
+                Text(
+                    stringResource(R.string.recordatorio_aviso),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
                 Button(
                     onClick = { vm.agendar(data) },
                     enabled = !vm.guardando,

@@ -11,6 +11,7 @@ import com.example.frontend.model.VisitaDetalle
 import com.example.frontend.repository.PatrimonioRepository
 import com.example.frontend.repository.mensajeUsuario
 import com.example.frontend.session.Sesion
+import com.example.frontend.util.Recordatorios
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
@@ -30,7 +31,10 @@ class MisVisitasViewModel(application: Application) : AndroidViewModel(applicati
         val uid = usuarioId ?: run { mensaje = MSG_SIN_SESION; return }
         viewModelScope.launch {
             repo.cancelarVisita(visitaId, uid)
-                .onSuccess { mensaje = "Visita cancelada" }
+                .onSuccess {
+                    Recordatorios.cancelar(getApplication(), visitaId)   // ya no hace falta el recordatorio
+                    mensaje = "Visita cancelada"
+                }
                 .onFailure { mensaje = it.mensajeUsuario() }
         }
     }

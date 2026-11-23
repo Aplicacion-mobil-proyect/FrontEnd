@@ -18,6 +18,7 @@ import com.example.frontend.repository.PatrimonioRepository
 import com.example.frontend.repository.mensajeUsuario
 import com.example.frontend.session.Sesion
 import com.example.frontend.util.FechasUtil
+import com.example.frontend.util.Recordatorios
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -41,7 +42,8 @@ class PlanificarVisitaViewModel(
 
     // Los colegios visitan en grupos grandes; los turistas en grupos chicos
     val minPersonas = if (usuario?.rol == Roles.COLEGIO) 5 else 1
-    val maxPersonas = if (usuario?.rol == Roles.COLEGIO) 60 else 20
+    // Mismos máximos que valida el backend (VisitaService)
+    val maxPersonas = if (usuario?.rol == Roles.COLEGIO) 45 else 10
 
     // Formulario
     var fecha by mutableStateOf("")      // dd/MM/aaaa
@@ -179,7 +181,11 @@ class PlanificarVisitaViewModel(
                     guiaId = if (conGuia) guiaId else null
                 )
             )
-                .onSuccess { agendada = true }
+                .onSuccess { visitaId ->
+                    // Programa la notificación 1 hora antes de la visita
+                    Recordatorios.programar(getApplication(), visitaId.toInt(), recinto.nombre, iso, hora)
+                    agendada = true
+                }
                 .onFailure {
                     mensaje = it.mensajeUsuario()
                     refrescarGuias() // por si el guía se ocupó mientras llenaba el formulario

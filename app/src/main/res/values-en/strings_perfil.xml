@@ -66,4 +66,24 @@
     <string name="paleta_grafito">Graphite</string>
     <string name="horarios_especiales">Special hours</string>
     <string name="disponibilidad_guias">Guide availability</string>
+    <string name="modo_oscuro">Dark mode</string>
+    <string name="actualizar">Refresh</string>
+    <string name="datos_actualizados">Data updated</string>
+    <string name="sin_conexion_servidor">Could not reach the server. Showing the last saved data.</string>
+    <string name="buscar_placeholder">Name or district</string>
+    <string name="filtro_estado">Status</string>
+    <string name="filtro_comuna">District</string>
+    <string name="filtro_tipo">Type</string>
+    <string name="n_resultados">%1$d sites</string>
+    <string name="sin_resultados">No sites match your search</string>
+    <string name="limpiar_filtros">Clear</string>
+    <string name="recordatorio_titulo">Visit reminder</string>
+    <string name="recordatorio_texto">Your visit to %1$s is today at %2$s</string>
+    <string name="recordatorio_canal">Visit reminders</string>
+    <string name="recordatorio_aviso">We will notify you 1 hour before the visit</string>
+    <string name="notif_canal_cuenta">User account</string>
+    <string name="notif_cuenta_creada">User saved</string>
+    <string name="notif_cuenta_creada_texto">Welcome, %1$s. Your account was created successfully.</string>
+    <string name="notif_perfil_guardado">Profile updated</string>
+    <string name="notif_perfil_guardado_texto">%1$s, your details were saved.</string>
 </resources>

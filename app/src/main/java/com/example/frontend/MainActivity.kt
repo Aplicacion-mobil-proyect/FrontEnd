@@ -3,16 +3,15 @@ package com.example.frontend
 import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.compose.runtime.LaunchedEffect
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.lifecycle.lifecycleScope
-import com.example.frontend.database.AppDatabase
-import com.example.frontend.database.SeedData
 import com.example.frontend.navigation.AppNavigation
+import com.example.frontend.session.Sesion
 import com.example.frontend.ui.theme.FrontEndTheme
 import com.example.frontend.util.IdiomaManager
 import com.example.frontend.util.TemaManager
-import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -26,15 +25,21 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Carga los datos ficticios la primera vez que se abre la app
-        lifecycleScope.launch {
-            SeedData.cargarSiEstaVacia(AppDatabase.getDatabase(applicationContext))
-        }
+        // Carga en memoria el token guardado, para que las llamadas a la API vayan autenticadas.
+        // Los datos ya no se crean en la app: se bajan del backend (ver SplashScreen y Sincronizador).
+        Sesion.obtener(this)
 
         // Lee la paleta de colores guardada antes de dibujar
         TemaManager.cargar(this)
 
         setContent {
+            // Íconos de la barra de estado (hora, batería): claros en modo oscuro y oscuros en modo claro
+            val oscuro = TemaManager.modoOscuro
+            LaunchedEffect(oscuro) {
+                val transparente = android.graphics.Color.TRANSPARENT
+                val estilo = if (oscuro) SystemBarStyle.dark(transparente) else SystemBarStyle.light(transparente, transparente)
+                enableEdgeToEdge(statusBarStyle = estilo, navigationBarStyle = estilo)
+            }
             FrontEndTheme {
                 AppNavigation()
             }

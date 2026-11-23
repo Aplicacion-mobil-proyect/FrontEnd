@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.example.frontend.R
 import com.example.frontend.view.components.AvatarUsuario
+import com.example.frontend.view.components.BotonActualizar
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -52,6 +53,9 @@ import androidx.navigation.NavController
 import com.example.frontend.model.Roles
 import com.example.frontend.navigation.Rutas
 import com.example.frontend.session.Sesion
+import com.example.frontend.repository.ResultadoSync
+import com.example.frontend.repository.Sincronizador
+import androidx.compose.runtime.LaunchedEffect
 import com.example.frontend.util.TemaManager
 
 
@@ -67,11 +71,21 @@ fun HomeScreen(navController: NavController) {
     val usuario = Sesion.obtener(context)
     val esEncargado = usuario?.rol == Roles.ENCARGADO
 
+    // Cada vez que se abre la Home se actualiza la copia local con los datos del backend
+    // (por ejemplo, si un encargado cambió el estado de su recinto).
+    LaunchedEffect(Unit) {
+        if (Sincronizador(context).todo() == ResultadoSync.SESION_VENCIDA) {
+            Sesion.cerrar(context)
+            navController.navigate(Rutas.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } }
+        }
+    }
+
     // Colores de la Home según la paleta elegida en el Perfil
     val paleta = TemaManager.paletaActual
-    val fondoHome = paleta.fondoHome
-    val fondoDestacado = paleta.destacado
-    val logoTexto = paleta.primarioContenedor
+    val oscuro = TemaManager.modoOscuro
+    val fondoHome = if (oscuro) MaterialTheme.colorScheme.background else paleta.fondoHome
+    val fondoDestacado = if (oscuro) MaterialTheme.colorScheme.primaryContainer else paleta.destacado
+    val logoTexto = if (oscuro) MaterialTheme.colorScheme.onPrimary else paleta.primarioContenedor
 
     Column(
         modifier = Modifier
@@ -108,7 +122,12 @@ fun HomeScreen(navController: NavController) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconButton(onClick = { navController.navigate(Rutas.CERCANOS) }) {
+            // Vuelve a bajar los datos del backend
+            BotonActualizar(onSesionVencida = {
+                Sesion.cerrar(context)
+                navController.navigate(Rutas.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } }
+            })
+            IconButton(onClick = { navController.navigate(Rutas.BUSCAR) }) {
                 Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.buscar_recintos))
             }
             IconButton(onClick = { navController.navigate(Rutas.PERFIL) }) {
@@ -232,7 +251,7 @@ private fun TarjetaChica(
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = colorTarjeta()),
         modifier = modifier.height(130.dp)
     ) {
         Column(
@@ -265,7 +284,7 @@ private fun TarjetaAncha(
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = colorTarjeta()),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -286,3 +305,8 @@ private fun TarjetaAncha(
         }
     }
 }
+
+/** Fondo de las tarjetas de la Home: blanco en modo claro, gris oscuro en modo oscuro. */
+@Composable
+private fun colorTarjeta(): Color =
+    if (TemaManager.modoOscuro) MaterialTheme.colorScheme.surfaceVariant else Color.White

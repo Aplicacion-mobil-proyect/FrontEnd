@@ -66,4 +66,24 @@
     <string name="paleta_grafito">Графит</string>
     <string name="horarios_especiales">Особые часы</string>
     <string name="disponibilidad_guias">Доступность гидов</string>
+    <string name="modo_oscuro">Тёмная тема</string>
+    <string name="actualizar">Обновить</string>
+    <string name="datos_actualizados">Данные обновлены</string>
+    <string name="sin_conexion_servidor">Не удалось подключиться к серверу. Показаны последние сохранённые данные.</string>
+    <string name="buscar_placeholder">Название или район</string>
+    <string name="filtro_estado">Статус</string>
+    <string name="filtro_comuna">Район</string>
+    <string name="filtro_tipo">Тип</string>
+    <string name="n_resultados">Объектов: %1$d</string>
+    <string name="sin_resultados">Ничего не найдено</string>
+    <string name="limpiar_filtros">Сбросить</string>
+    <string name="recordatorio_titulo">Напоминание о визите</string>
+    <string name="recordatorio_texto">Ваш визит в %1$s сегодня в %2$s</string>
+    <string name="recordatorio_canal">Напоминания о визитах</string>
+    <string name="recordatorio_aviso">Мы пришлём уведомление за 1 час до визита</string>
+    <string name="notif_canal_cuenta">Учётная запись</string>
+    <string name="notif_cuenta_creada">Пользователь сохранён</string>
+    <string name="notif_cuenta_creada_texto">Добро пожаловать, %1$s. Аккаунт создан.</string>
+    <string name="notif_perfil_guardado">Профиль обновлён</string>
+    <string name="notif_perfil_guardado_texto">%1$s, ваши данные сохранены.</string>
 </resources>

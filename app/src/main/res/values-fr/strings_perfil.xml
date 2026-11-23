@@ -66,4 +66,24 @@
     <string name="paleta_grafito">Graphite</string>
     <string name="horarios_especiales">Horaires spéciaux</string>
     <string name="disponibilidad_guias">Disponibilité des guides</string>
+    <string name="modo_oscuro">Mode sombre</string>
+    <string name="actualizar">Actualiser</string>
+    <string name="datos_actualizados">Données mises à jour</string>
+    <string name="sin_conexion_servidor">Impossible de joindre le serveur. Affichage des dernières données enregistrées.</string>
+    <string name="buscar_placeholder">Nom ou commune</string>
+    <string name="filtro_estado">État</string>
+    <string name="filtro_comuna">Commune</string>
+    <string name="filtro_tipo">Type</string>
+    <string name="n_resultados">%1$d lieux</string>
+    <string name="sin_resultados">Aucun lieu ne correspond à la recherche</string>
+    <string name="limpiar_filtros">Effacer</string>
+    <string name="recordatorio_titulo">Rappel de visite</string>
+    <string name="recordatorio_texto">Votre visite à %1$s est aujourd\'hui à %2$s</string>
+    <string name="recordatorio_canal">Rappels de visites</string>
+    <string name="recordatorio_aviso">Vous recevrez une notification 1 heure avant la visite</string>
+    <string name="notif_canal_cuenta">Compte utilisateur</string>
+    <string name="notif_cuenta_creada">Utilisateur enregistré</string>
+    <string name="notif_cuenta_creada_texto">Bienvenue, %1$s. Votre compte a été créé.</string>
+    <string name="notif_perfil_guardado">Profil mis à jour</string>
+    <string name="notif_perfil_guardado_texto">%1$s, vos données ont été enregistrées.</string>
 </resources>

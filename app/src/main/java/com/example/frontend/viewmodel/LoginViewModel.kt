@@ -9,9 +9,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.frontend.R
 import com.example.frontend.database.AppDatabase
-import com.example.frontend.database.SeedData
+import com.example.frontend.network.ApiException
+import com.example.frontend.repository.Sincronizador
 import com.example.frontend.repository.UsuarioRepository
-import com.example.frontend.session.Sesion
 import kotlinx.coroutines.launch
 
 class LoginViewModel(application: Application) : AndroidViewModel(application) {
@@ -23,20 +23,25 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     var email by mutableStateOf("")
     var password by mutableStateOf("")
     var error by mutableStateOf<Int?>(null)    // id del texto (R.string...) para que se traduzca
+    var errorServidor by mutableStateOf<String?>(null)   // mensaje de conexión o del backend
     var cargando by mutableStateOf(false)
     var loginExitoso by mutableStateOf(false)
 
     fun cambiarEmail(valor: String) {
         email = valor
         error = null
+        errorServidor = null
     }
 
     fun cambiarPassword(valor: String) {
         password = valor
         error = null
+        errorServidor = null
     }
 
     fun login() {
+        if (cargando) return
+        errorServidor = null
         // 1. Validaciones del formulario
         if (email.isBlank() || password.isBlank()) {
             error = R.string.error_login_vacio
@@ -47,20 +52,19 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
 
-        // 2. Consulta a la base de datos (en una corrutina, fuera del hilo principal)
+        // 2. Llamada al backend (en una corrutina, para no bloquear la pantalla)
         cargando = true
         viewModelScope.launch {
             try {
-                SeedData.cargarSiEstaVacia(db)          // asegura que existan los usuarios de prueba
-                val usuario = repository.login(email, password)
-                if (usuario != null) {
-                    Sesion.guardar(getApplication(), usuario)
-                    loginExitoso = true
-                } else {
-                    error = R.string.error_login_incorrecto
-                }
-            } catch (e: Exception) {
-                error = R.string.error_guardar          // falló la base de datos
+                // POST /api/auth/login: si las credenciales son correctas devuelve el token y el usuario
+                repository.login(getApplication(), email, password)
+                // Baja recintos, eventos, favoritos, visitas y rutas a la base local
+                Sincronizador(getApplication()).todo()
+                loginExitoso = true
+            } catch (e: ApiException) {
+                // 400 = el backend rechazó el correo o la contraseña. Otro código = problema de conexión o servidor.
+                if (e.codigo == 400) error = R.string.error_login_incorrecto
+                else errorServidor = e.message
             } finally {
                 cargando = false                        // pase lo que pase, el botón vuelve a habilitarse
             }

@@ -1,5 +1,6 @@
 package com.example.frontend.view
 
+import com.example.frontend.view.components.PatCampoReloj
 import com.example.frontend.view.components.tipoEventoTexto
 import com.example.frontend.R
 import androidx.compose.ui.res.stringResource
@@ -64,7 +65,7 @@ fun EventoFormScreen(navController: NavController, vm: EventoFormViewModel = vie
                 }
 
                 PatCampo(vm.fecha, vm::cambiarFecha, stringResource(R.string.fecha), vm.errorFecha, teclado = KeyboardType.Number, placeholder = stringResource(R.string.formato_fecha))
-                PatCampo(vm.hora, vm::cambiarHora, stringResource(R.string.hora), vm.errorHora, placeholder = "HH:mm")
+                PatCampoReloj(vm.hora, vm::cambiarHora, stringResource(R.string.hora), vm.errorHora)
 
                 Button(
                     onClick = { vm.guardar() },

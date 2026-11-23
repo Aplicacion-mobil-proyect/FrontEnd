@@ -1,5 +1,6 @@
 package com.example.frontend.view
 
+import com.example.frontend.view.components.PedirPermisoNotificaciones
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +52,9 @@ fun EditarPerfilScreen(
     navController: NavController,
     vm: EditarPerfilViewModel = viewModel()
 ) {
+    // Permiso para la notificación "Perfil actualizado" (Android 13+)
+    PedirPermisoNotificaciones()
+
     // Al guardar bien, vuelve al Perfil (que se actualiza solo gracias al Flow)
     LaunchedEffect(vm.guardadoExitoso) {
         if (vm.guardadoExitoso) navController.popBackStack()
@@ -108,6 +112,9 @@ fun EditarPerfilScreen(
             Campo(vm.passwordNueva, vm::cambiarPasswordNueva, R.string.password_nueva, vm.errorPasswordNueva, esPassword = true)
             Campo(vm.passwordConfirmar, vm::cambiarPasswordConfirmar, R.string.password_confirmar, vm.errorPasswordConfirmar, esPassword = true)
 
+            vm.errorServidor?.let {
+                Text(it, color = MaterialTheme.colorScheme.error)
+            }
             vm.errorGeneral?.let {
                 Text(stringResource(it), color = MaterialTheme.colorScheme.error)
             }

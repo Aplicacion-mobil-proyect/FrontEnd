@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Permite HTTP (sin TLS) solo hacia el backend local de desarrollo.
+  Cualquier otra dirección queda obligada a usar HTTPS.
+
+  - 10.0.2.2: el "localhost" del PC visto desde el emulador.
+  - localhost: por si el backend corre en el mismo dispositivo.
+  - Para probar en un celular real, agrega aquí la IP del PC (la de ipconfig), por ejemplo:
+      <domain includeSubdomains="false">192.168.1.20</domain>
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

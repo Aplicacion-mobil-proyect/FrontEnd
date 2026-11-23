@@ -8,6 +8,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.frontend.view.BuscarScreen
 import com.example.frontend.view.CambiarEstadoScreen
 import com.example.frontend.view.CercanosScreen
 import com.example.frontend.view.CrearRutaScreen
@@ -71,6 +72,7 @@ fun AppNavigation() {
         composable(Rutas.HOME) { HomeScreen(navController) }
         composable(Rutas.MAPA) { MapaScreen(navController) }
         composable(Rutas.CERCANOS) { CercanosScreen(navController) }
+        composable(Rutas.BUSCAR) { BuscarScreen(navController) }
         composable(Rutas.ESCANER_QR) { QrScreen(navController) }                          // Taylor
 
         composable(

@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.example.frontend.R
 
 /**
- * Foto de cada recinto, según su id en SeedData.
+ * Foto de cada recinto, según su id en el backend (DataLoader los crea en orden: 1 = Catedral, 2 = La Merced...).
  * Si se agrega un recinto nuevo: guarda su foto en res/drawable-nodpi (nombre en minúsculas, sin tildes)
  * y agrega una línea aquí. Los recintos sin foto (ej. Los Dominicos) muestran un ícono.
  */

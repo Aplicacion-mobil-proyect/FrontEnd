@@ -66,4 +66,24 @@
     <string name="paleta_grafito">Grafito</string>
     <string name="horarios_especiales">Horarios especiales</string>
     <string name="disponibilidad_guias">Disponibilidad de guías</string>
+    <string name="modo_oscuro">Modo oscuro</string>
+    <string name="actualizar">Actualizar</string>
+    <string name="datos_actualizados">Datos actualizados</string>
+    <string name="sin_conexion_servidor">No se pudo conectar con el servidor. Se muestran los últimos datos guardados.</string>
+    <string name="buscar_placeholder">Nombre o comuna</string>
+    <string name="filtro_estado">Estado</string>
+    <string name="filtro_comuna">Comuna</string>
+    <string name="filtro_tipo">Tipo</string>
+    <string name="n_resultados">%1$d recintos</string>
+    <string name="sin_resultados">Ningún recinto coincide con la búsqueda</string>
+    <string name="limpiar_filtros">Limpiar</string>
+    <string name="recordatorio_titulo">Recordatorio de visita</string>
+    <string name="recordatorio_texto">Tu visita a %1$s es hoy a las %2$s</string>
+    <string name="recordatorio_canal">Recordatorios de visitas</string>
+    <string name="recordatorio_aviso">Te avisaremos con una notificación 1 hora antes de la visita</string>
+    <string name="notif_canal_cuenta">Cuenta de usuario</string>
+    <string name="notif_cuenta_creada">Usuario guardado</string>
+    <string name="notif_cuenta_creada_texto">Bienvenido/a, %1$s. Tu cuenta se creó correctamente.</string>
+    <string name="notif_perfil_guardado">Perfil actualizado</string>
+    <string name="notif_perfil_guardado_texto">%1$s, tus datos se guardaron correctamente.</string>
 </resources>

@@ -12,6 +12,7 @@ object Rutas {
     const val HOME = "home"
     const val MAPA = "mapa"
     const val CERCANOS = "cercanos"
+    const val BUSCAR = "buscar"
     const val ESCANER_QR = "escaner_qr"
     const val FICHA = "ficha/{recintoId}"
     const val EVENTOS = "eventos"

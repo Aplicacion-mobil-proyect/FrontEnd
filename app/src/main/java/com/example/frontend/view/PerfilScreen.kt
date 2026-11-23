@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
@@ -25,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -37,7 +39,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import com.example.frontend.util.TemaManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -59,6 +63,7 @@ fun PerfilScreen(
 ) {
     var confirmar by remember { mutableStateOf(false) }
     var acercaDe by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     val usuario by vm.usuario.collectAsState()
     val actividad by vm.actividad.collectAsState()
 
@@ -138,6 +143,16 @@ fun PerfilScreen(
                     SelectorIdiomaFila()
                     HorizontalDivider()
                     SelectorPaletaFila()
+                    HorizontalDivider()
+                    // Modo oscuro: al cambiar el interruptor toda la app se redibuja al instante
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.DarkMode, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.modo_oscuro), Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge)
+                        Switch(
+                            checked = TemaManager.modoOscuro,
+                            onCheckedChange = { TemaManager.cambiarModoOscuro(context, it) }
+                        )
+                    }
                     HorizontalDivider()
                     FilaOpcion(Icons.Outlined.Info, stringResource(R.string.acerca_de)) { acercaDe = true }
                 }

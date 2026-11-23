@@ -7,12 +7,18 @@ import com.example.frontend.model.EstadosVisita
 import com.example.frontend.model.Guia
 import com.example.frontend.model.Visita
 import com.example.frontend.model.VisitaDetalle
+import com.example.frontend.network.ApiService
+import com.example.frontend.network.DisponibilidadRequest
+import com.example.frontend.network.RetrofitClient
+import com.example.frontend.network.exigirExito
+import com.example.frontend.network.llamarApi
 import kotlinx.coroutines.flow.Flow
 
 // Visitas agendadas y guías
 class VisitaRepository(
     private val visitaDao: VisitaDao,
-    private val guiaDao: GuiaDao
+    private val guiaDao: GuiaDao,
+    private val api: ApiService = RetrofitClient.api
 ) {
     fun misVisitas(usuarioId: Int): Flow<List<VisitaDetalle>> = visitaDao.listarPorUsuario(usuarioId)
 
@@ -31,6 +37,13 @@ class VisitaRepository(
     // Guías (pantalla del encargado)
     val guias: Flow<List<Guia>> = guiaDao.listar()
     fun disponibilidad(recintoId: Int): Flow<List<DisponibilidadGuia>> = guiaDao.listarDisponibilidad(recintoId)
-    suspend fun agregarDisponibilidad(d: DisponibilidadGuia) = guiaDao.insertarDisponibilidad(d)
-    suspend fun eliminarDisponibilidad(d: DisponibilidadGuia) = guiaDao.eliminarDisponibilidad(d)
+    // El bloque se crea en el backend y se guarda en Room con el id del servidor (lanza ApiException si falla)
+    suspend fun agregarDisponibilidad(d: DisponibilidadGuia) {
+        val creado = llamarApi { api.agregarDisponibilidad(DisponibilidadRequest(d.guiaId, d.dia, d.inicio, d.fin)) }
+        guiaDao.insertarDisponibilidad(d.copy(id = creado.id))
+    }
+    suspend fun eliminarDisponibilidad(d: DisponibilidadGuia) {
+        llamarApi { api.eliminarDisponibilidad(d.id) }.exigirExito()
+        guiaDao.eliminarDisponibilidad(d)
+    }
 }

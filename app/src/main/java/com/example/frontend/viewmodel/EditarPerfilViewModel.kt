@@ -1,5 +1,6 @@
 package com.example.frontend.viewmodel
 
+import com.example.frontend.util.Notificaciones
 import android.app.Application
 import android.util.Patterns
 import androidx.compose.runtime.getValue
@@ -10,6 +11,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.frontend.R
 import com.example.frontend.database.AppDatabase
 import com.example.frontend.model.Usuario
+import com.example.frontend.network.ApiException
+import com.example.frontend.network.PerfilRequest
 import com.example.frontend.repository.UsuarioRepository
 import com.example.frontend.session.Sesion
 import kotlinx.coroutines.launch
@@ -43,6 +46,7 @@ class EditarPerfilViewModel(application: Application) : AndroidViewModel(applica
     var errorPasswordNueva by mutableStateOf<Int?>(null)
     var errorPasswordConfirmar by mutableStateOf<Int?>(null)
     var errorGeneral by mutableStateOf<Int?>(null)
+    var errorServidor by mutableStateOf<String?>(null)    // mensaje que responde el backend
 
     var cargando by mutableStateOf(true)
     var guardadoExitoso by mutableStateOf(false)
@@ -94,7 +98,9 @@ class EditarPerfilViewModel(application: Application) : AndroidViewModel(applica
         }
 
         if (quiereCambiarPassword()) {
-            errorPasswordActual = if (passwordActual != usuario.password) R.string.error_password_actual else null
+            // La app no conoce la contraseña (está encriptada en el backend): aquí solo se exige escribirla.
+            // Si no es la correcta, el backend responde con error y se muestra en errorServidor.
+            errorPasswordActual = if (passwordActual.isEmpty()) R.string.error_password_actual else null
             errorPasswordNueva = when {
                 passwordNueva.length < 6 -> R.string.error_minimo_6
                 passwordNueva == passwordActual -> R.string.error_password_igual
@@ -112,27 +118,29 @@ class EditarPerfilViewModel(application: Application) : AndroidViewModel(applica
         cargando = true
         errorGeneral = null
 
+        errorServidor = null
+
         viewModelScope.launch {
-            val correo = email.trim().lowercase()
-            // Si cambió el correo, revisa que no lo use otra cuenta
-            if (correo != usuario.email && repository.existeEmail(correo)) {
-                errorEmail = R.string.error_correo_registrado
-                cargando = false
-                return@launch
-            }
-            val actualizado = usuario.copy(
-                nombre = nombre.trim(),
-                apodo = apodo.trim().ifEmpty { null },
-                email = correo,
-                avatar = avatar,
-                password = if (quiereCambiarPassword()) passwordNueva else usuario.password
-            )
+            val cambiaPassword = quiereCambiarPassword()
             try {
-                repository.actualizar(actualizado)                                // UPDATE en Room
-                Sesion.guardar(getApplication(), actualizado.copy(password = "")) // la sesión no guarda la clave
+                // PUT /api/perfil: el backend valida (correo repetido, contraseña actual) y guarda.
+                // El repositorio deja los datos nuevos en la sesión y en Room.
+                val usuario = repository.actualizarPerfil(
+                    getApplication(),
+                    PerfilRequest(
+                        nombre = nombre.trim(),
+                        apodo = apodo.trim().ifEmpty { null },
+                        email = email.trim().lowercase(),
+                        avatar = avatar,
+                        passwordActual = if (cambiaPassword) passwordActual else null,
+                        passwordNueva = if (cambiaPassword) passwordNueva else null
+                    )
+                )
+                // Notificación "Perfil actualizado": el backend confirmó que guardó los cambios
+                Notificaciones.usuarioGuardado(getApplication(), usuario.nombre, esNuevo = false)
                 guardadoExitoso = true
-            } catch (e: Exception) {
-                errorGeneral = R.string.error_guardar
+            } catch (e: ApiException) {
+                errorServidor = e.message      // ej. "Ya existe una cuenta con ese correo"
             } finally {
                 cargando = false
             }

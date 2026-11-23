@@ -19,6 +19,10 @@ interface UsuarioDao {
     @Update
     suspend fun actualizar(usuario: Usuario)
 
+    // Guarda (o reemplaza) la copia local del usuario que entrega el backend al iniciar sesión
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardar(usuario: Usuario)
+
     @Query("SELECT * FROM usuario WHERE email = :email LIMIT 1")
     suspend fun buscarPorEmail(email: String): Usuario?
 
