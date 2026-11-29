@@ -86,4 +86,5 @@
     <string name="notif_cuenta_creada_texto">Добро пожаловать, %1$s. Аккаунт создан.</string>
     <string name="notif_perfil_guardado">Профиль обновлён</string>
     <string name="notif_perfil_guardado_texto">%1$s, ваши данные сохранены.</string>
+    <string name="mi_ubicacion">Моё местоположение</string>
 </resources>

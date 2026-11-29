@@ -16,6 +16,7 @@ ksp = "2.3.6"
 materialIconsExtended = "1.7.8"
 googleCodeScanner = "16.1.0"
 retrofit = "2.11.0"
+osmdroid = "6.1.20"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -44,6 +45,8 @@ google-code-scanner = { group = "com.google.android.gms", name = "play-services-
 # --- conexión con el backend (API REST) ---
 retrofit-core = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
 retrofit-gson = { group = "com.squareup.retrofit2", name = "converter-gson", version.ref = "retrofit" }
+# --- mapa gratuito (OpenStreetMap), sin API key ---
+osmdroid = { group = "org.osmdroid", name = "osmdroid-android", version.ref = "osmdroid" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

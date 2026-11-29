@@ -86,4 +86,5 @@
     <string name="notif_cuenta_creada_texto">Welcome, %1$s. Your account was created successfully.</string>
     <string name="notif_perfil_guardado">Profile updated</string>
     <string name="notif_perfil_guardado_texto">%1$s, your details were saved.</string>
+    <string name="mi_ubicacion">My location</string>
 </resources>

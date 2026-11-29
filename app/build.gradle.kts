@@ -58,6 +58,7 @@ dependencies {
     implementation(libs.google.code.scanner)       // lector de QR (Google Code Scanner)
     implementation(libs.retrofit.core)             // cliente HTTP para consumir la API del backend
     implementation(libs.retrofit.gson)             // convierte el JSON de la API en objetos Kotlin
+    implementation(libs.osmdroid)                  // mapa de OpenStreetMap (gratis, sin API key)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
