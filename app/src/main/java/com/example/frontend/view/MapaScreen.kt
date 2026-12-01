@@ -68,6 +68,9 @@ import org.osmdroid.views.overlay.CopyrightOverlay
 import org.osmdroid.views.overlay.Marker
 import java.io.File
 
+// Identificación de la app ante los servidores de OpenStreetMap (regla de uso de sus mapas)
+private const val USER_AGENT_MAPA = "RedPatrimonialSantiago/1.0 (Android; proyecto academico Duoc UC)"
+
 private fun colorEstado(estado: String) = when (estado) {
     EstadosRecinto.ABIERTO -> Color(0xFF2E7D32)
     EstadosRecinto.CERRADO -> Color(0xFFC62828)
@@ -215,7 +218,9 @@ fun MapaScreen(navController: NavController, vm: MapaViewModel = viewModel()) {
 /** Crea el MapView de OpenStreetMap centrado en la Plaza de Armas. */
 private fun crearMapa(context: Context): MapView {
     Configuration.getInstance().apply {
-        userAgentValue = context.packageName                       // regla de uso de OpenStreetMap
+        // OpenStreetMap bloquea ("Access blocked") las apps que no se identifican con un nombre propio.
+        // "com.example.frontend" es el nombre genérico de plantilla, así que se usa uno único de la app.
+        userAgentValue = USER_AGENT_MAPA
         osmdroidBasePath = File(context.cacheDir, "osmdroid")      // carpeta privada: no pide permiso de almacenamiento
         osmdroidTileCache = File(osmdroidBasePath, "tiles")
     }
